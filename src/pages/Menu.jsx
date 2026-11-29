@@ -8,19 +8,19 @@ import { useCart } from "../CartContext.jsx";
 import { categories, byCategory, byId, img } from "../data/meals.js";
 import { scrollToTarget } from "../lib/scroll.js";
 
-// ⚠️ Yahan apne asli account numbers likhein
-const PAYMENTS = [
-  { id: "cod", label: "Cash on Delivery", icon: "💵" },
-  { id: "jazzcash", label: "JazzCash", icon: "📱", account: "0300-0000000", title: "FreshBite" },
-  { id: "easypaisa", label: "Easypaisa", icon: "📲", account: "0300-0000000", title: "FreshBite" },
-  { id: "bank", label: "Bank Transfer", icon: "🏦", account: "PK00 XXXX 0000 0000 0000 0000", title: "FreshBite - Bank Name" },
+// IMPORTANT: Replace these with your real account details.
+const ONLINE_METHODS = [
+  { id: "jazzcash", label: "JazzCash", title: "FreshBite", account: "0300-0000000" },
+  { id: "easypaisa", label: "Easypaisa", title: "FreshBite", account: "0300-0000000" },
+  { id: "bank", label: "Bank Transfer", title: "FreshBite - Bank Name", account: "PK00 XXXX 0000 0000 0000 0000" },
 ];
 
 export default function Menu() {
   const { items, total, count, add, decrease, remove, clear } = useCart();
   const [done, setDone] = useState(null);
   const [orderType, setOrderType] = useState("delivery");
-  const [payment, setPayment] = useState("cod");
+  const [payment, setPayment] = useState("cod"); // "cod" or "online"
+  const [method, setMethod] = useState(""); // selected online transfer method
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
@@ -32,7 +32,9 @@ export default function Menu() {
 
   const totalMatches = categories.reduce((s, c) => s + byCategory(c.id).filter(matches).length, 0);
   const tableRows = categories.flatMap((c) => byCategory(c.id)).filter(matches);
-  const pay = PAYMENTS.find((p) => p.id === payment);
+
+  const codLabel = orderType === "delivery" ? "Cash on Delivery" : "Cash on Pickup";
+  const selected = ONLINE_METHODS.find((m) => m.id === method);
 
   const submit = (e) => {
     e.preventDefault();
@@ -42,12 +44,14 @@ export default function Menu() {
       count,
       name: e.target.elements.name.value,
       type: orderType,
-      payment: pay.label,
+      payment: payment === "cod" ? codLabel : `Online Transfer (${selected.label})`,
+      online: payment === "online",
     });
     clear();
     e.target.reset();
     setOrderType("delivery");
     setPayment("cod");
+    setMethod("");
   };
 
   return (
@@ -66,23 +70,22 @@ export default function Menu() {
       <div className="container">
         {/* ---------- Search bar ---------- */}
         <div className="search-bar">
-          <span className="search-icon">🔍</span>
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search meals... e.g. salmon, vegan, protein"
+            placeholder="Search meals, e.g. salmon, vegan, protein"
             aria-label="Search meals"
           />
           {query && (
-            <button type="button" className="search-clear" onClick={() => setQuery("")} aria-label="Clear search">
-              ✕
+            <button type="button" className="search-clear" onClick={() => setQuery("")}>
+              Clear
             </button>
           )}
         </div>
         {q && (
           <p className="search-info">
-            {totalMatches} {totalMatches === 1 ? "meal" : "meals"} found for “{query}”
+            {totalMatches} {totalMatches === 1 ? "meal" : "meals"} found for "{query}"
           </p>
         )}
 
@@ -96,7 +99,7 @@ export default function Menu() {
 
         {q && totalMatches === 0 && (
           <div className="no-results">
-            😕 Koi meal nahi mila. Kuch aur search karein (jaise "bowl", "vegan", "chicken").
+            No meals found. Try a different keyword, such as "bowl", "vegan" or "chicken".
           </div>
         )}
 
@@ -149,11 +152,11 @@ export default function Menu() {
 
           <div className="order-wrap">
             <div className="cart-box">
-              <h3>🛒 Your Cart {count > 0 && <span className="cart-count">{count} items</span>}</h3>
+              <h3>Your Cart {count > 0 && <span className="cart-count">{count} {count === 1 ? "item" : "items"}</span>}</h3>
 
               {items.length === 0 ? (
                 <p className="cart-empty">
-                  Cart abhi khali hai. Upar se meals ko <b>Add to Cart</b> karein, wo yahan aa jayenge.
+                  Your cart is empty. Add meals from the menu above and they will appear here.
                 </p>
               ) : (
                 <ul className="cart-list">
@@ -176,12 +179,12 @@ export default function Menu() {
                             <span>Rs {m.price} · {m.kcal} kcal</span>
                           </div>
                           <div className="qty">
-                            <button type="button" onClick={() => decrease(id)} aria-label="kam karein">−</button>
+                            <button type="button" onClick={() => decrease(id)} aria-label="Decrease quantity">−</button>
                             <span>{qty}</span>
-                            <button type="button" onClick={() => add(id)} aria-label="barhayein">+</button>
+                            <button type="button" onClick={() => add(id)} aria-label="Increase quantity">+</button>
                           </div>
                           <div className="line-total">Rs {m.price * qty}</div>
-                          <button type="button" className="rm" onClick={() => remove(id)} aria-label="hatayein">✕</button>
+                          <button type="button" className="rm" onClick={() => remove(id)}>Remove</button>
                         </motion.li>
                       );
                     })}
@@ -200,15 +203,15 @@ export default function Menu() {
             <form className="order-form" onSubmit={submit}>
               <div>
                 <label htmlFor="name">Full Name</label>
-                <input type="text" id="name" name="name" placeholder="Your Name" required />
+                <input type="text" id="name" name="name" placeholder="Your name" required />
               </div>
               <div>
                 <label htmlFor="email">Email</label>
                 <input type="email" id="email" name="email" placeholder="example@gmail.com" required />
               </div>
               <div className="full">
-                <label htmlFor="phone">Phone</label>
-                <input type="text" id="phone" name="phone" placeholder="03xx xxxxxxx" required />
+                <label htmlFor="phone">Phone Number</label>
+                <input type="text" id="phone" name="phone" placeholder="03XX XXXXXXX" required />
               </div>
 
               <div className="full">
@@ -235,7 +238,7 @@ export default function Menu() {
                     style={{ overflow: "hidden" }}
                   >
                     <label htmlFor="address">Delivery Address</label>
-                    <textarea id="address" name="address" rows="2" placeholder="House #, Street, Area, City" required></textarea>
+                    <textarea id="address" name="address" rows="2" placeholder="House number, street, area, city" required></textarea>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -244,65 +247,92 @@ export default function Menu() {
               <div className="full">
                 <label>Payment Method</label>
                 <div className="pay-grid">
-                  {PAYMENTS.map((p) => (
-                    <label key={p.id} className={`pay-opt ${payment === p.id ? "on" : ""}`}>
-                      <input
-                        type="radio"
-                        name="payment"
-                        value={p.id}
-                        checked={payment === p.id}
-                        onChange={() => setPayment(p.id)}
-                      />
-                      <span className="pay-icon">{p.icon}</span>
-                      <span>{p.label}</span>
-                    </label>
-                  ))}
+                  <label className={`pay-opt ${payment === "cod" ? "on" : ""}`}>
+                    <input type="radio" name="payment" value="cod" checked={payment === "cod"} onChange={() => { setPayment("cod"); setMethod(""); }} />
+                    <span>{codLabel}</span>
+                  </label>
+                  <label className={`pay-opt ${payment === "online" ? "on" : ""}`}>
+                    <input type="radio" name="payment" value="online" checked={payment === "online"} onChange={() => setPayment("online")} />
+                    <span>Online Transfer</span>
+                  </label>
                 </div>
               </div>
 
-              <AnimatePresence initial={false} mode="wait">
-                {payment !== "cod" && (
-                  <motion.div
-                    className="full pay-box"
-                    key={payment}
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    <p>
-                      Pehle <b>Rs {total}</b> is account par bhejein:
-                    </p>
-                    <p className="pay-account">
-                      <b>{pay.label}</b> · {pay.title}
-                      <br />
-                      <span>{pay.account}</span>
-                    </p>
-                    <label htmlFor="txn">Transaction ID / Reference No.</label>
-                    <input type="text" id="txn" name="txn" placeholder="Payment karne ke baad ID likhein" required />
-                  </motion.div>
-                )}
+              <AnimatePresence initial={false}>
                 {payment === "cod" && (
                   <motion.p
-                    className="full pay-cod"
+                    className="full pay-note"
                     key="cod"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    style={{ overflow: "hidden" }}
                   >
-                    💵 Order milne par cash de dein.
+                    Please pay in cash when your order {orderType === "delivery" ? "arrives" : "is ready for pickup"}.
                   </motion.p>
+                )}
+
+                {payment === "online" && (
+                  <motion.div
+                    className="full pay-box"
+                    key="online"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                    style={{ overflow: "hidden" }}
+                  >
+                    <p className="pay-title">Select a transfer method</p>
+                    <div className="pay-sub">
+                      {ONLINE_METHODS.map((m) => (
+                        <label key={m.id} className={`pay-opt ${method === m.id ? "on" : ""}`}>
+                          <input
+                            type="radio"
+                            name="method"
+                            value={m.id}
+                            checked={method === m.id}
+                            onChange={() => setMethod(m.id)}
+                            required
+                          />
+                          <span>{m.label}</span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <AnimatePresence mode="wait" initial={false}>
+                      {selected && (
+                        <motion.div
+                          key={selected.id}
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <p className="pay-help">
+                            Please transfer <b>Rs {total}</b> to the account below, then enter your transaction ID to confirm your order.
+                          </p>
+                          <div className="pay-account">
+                            <div><span>Method</span><b>{selected.label}</b></div>
+                            <div><span>Account Title</span><b>{selected.title}</b></div>
+                            <div><span>Account Number</span><b>{selected.account}</b></div>
+                          </div>
+                          <label htmlFor="txn">Transaction ID</label>
+                          <input type="text" id="txn" name="txn" placeholder="Enter the transaction ID from your payment receipt" required />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
                 )}
               </AnimatePresence>
 
               <div className="full">
                 <label htmlFor="note">Special Instructions</label>
-                <textarea id="note" name="note" rows="3"></textarea>
+                <textarea id="note" name="note" rows="3" placeholder="Optional"></textarea>
               </div>
               <div className="full">
                 <Magnetic>
                   <button type="submit" className="submit-btn glow" disabled={items.length === 0}>
-                    {items.length === 0 ? "Cart khali hai" : `Submit Order · Rs ${total}`}
+                    {items.length === 0 ? "Your cart is empty" : `Submit Order · Rs ${total}`}
                   </button>
                 </Magnetic>
               </div>
@@ -314,7 +344,8 @@ export default function Menu() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                   >
-                    ✅ Shukriya {done.name}! Aap ka {done.type} order ({done.count} items, Rs {done.total}) mil gaya hai. Payment: {done.payment}.
+                    Thank you, {done.name}. Your {done.type} order of {done.count} {done.count === 1 ? "item" : "items"} (Rs {done.total}) has been received.
+                    Payment method: {done.payment}.{done.online ? " We will verify your payment shortly." : ""}
                   </motion.div>
                 )}
               </AnimatePresence>
