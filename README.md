@@ -1,19 +1,27 @@
-# FreshBite (React)
+# FreshBite
 
-## Chalane ka tareeqa
-1. Apni purani website ka `images` folder is project ke `public/images/` mein copy karein (naam same rehne dein).
-2. Terminal mein:
-   ```
-   npm install
-   npm run dev
-   ```
-3. Live karne ke liye: `npm run build`, phir `dist` folder Netlify par drag and drop karein
-   (`public/_redirects` pehle se maujood hai taake page refresh par 404 na aaye).
+A healthy-meals website built with React, featuring smooth scrolling, 3D effects and a working cart.
 
-## Kya kahan hai
-- `src/data/meals.js`: saare meals (naam, price, kcal, image). Yahin se menu badlein.
-- `src/components/Hero3D.jsx`: 3D scene (Three.js)
-- `src/components/Tilt.jsx`: 3D tilt cards
-- `src/components/Cursor.jsx`: custom cursor + glow
-- `src/components/SmoothScroll.jsx`: Lenis smooth scroll
-- `src/index.css`: saari styling
+## Features
+
+- Home, Menu and Meal Details pages
+- Cart that connects to the order form
+- 30+ meals with ingredients and nutrition facts
+- 3D hero, smooth scroll, tilt cards and custom cursor
+
+## Built With
+
+React, Vite, React Router, Framer Motion, Three.js, Lenis
+
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```
