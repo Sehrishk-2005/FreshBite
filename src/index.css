@@ -847,3 +847,33 @@ tbody tr:hover {
     grid-template-columns: 54px 1fr auto;
   }
 }
+.search-bar {
+  position: relative; margin-top: 28px; display: flex; align-items: center;
+  background: #fff; border: 1.5px solid #b7d19a; border-radius: 999px;
+  padding: 4px 16px; box-shadow: 0 8px 24px rgba(18, 53, 36, 0.08);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.search-bar:focus-within { border-color: var(--green); box-shadow: 0 0 0 4px rgba(31, 122, 58, 0.15); }
+.search-icon { font-size: 18px; margin-right: 10px; }
+.search-bar input { flex: 1; border: none; outline: none; font-size: 16px; padding: 12px 0; background: transparent; }
+.search-clear { border: none; background: var(--green-soft); color: var(--green); width: 28px; height: 28px; border-radius: 50%; font-size: 13px; }
+.search-clear:hover { background: var(--green); color: #fff; }
+.search-info { margin-top: 10px; color: #666; font-size: 14px; }
+.no-results { margin-top: 30px; padding: 40px 20px; text-align: center; background: var(--green-soft); border-radius: 14px; color: var(--green-dark); font-weight: 600; }
+
+/* ---------- Payment ---------- */
+.pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pay-opt {
+  display: flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 600 !important;
+  background: #fff; border: 1.5px solid #b7d19a; border-radius: 10px; padding: 11px 12px;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.pay-opt:hover { transform: translateY(-2px); }
+.pay-opt.on { border-color: var(--green); background: #dff0d8; }
+.pay-opt input { accent-color: var(--green); }
+.pay-icon { font-size: 18px; }
+.pay-box { background: #fff; border: 1px dashed var(--green); border-radius: 10px; padding: 14px; }
+.pay-box p { margin-bottom: 8px; }
+.pay-account { background: var(--green-soft); border-radius: 8px; padding: 10px 12px; }
+.pay-account span { font-size: 18px; font-weight: 700; color: var(--green-dark); letter-spacing: 0.03em; }
+.pay-cod { color: var(--green-dark); font-weight: 600; }
